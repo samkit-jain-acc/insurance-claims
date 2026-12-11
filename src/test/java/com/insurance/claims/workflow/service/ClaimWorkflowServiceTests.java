@@ -120,6 +120,44 @@ class ClaimWorkflowServiceTests {
             .isInstanceOf(ClaimConflictException.class);
     }
 
+    @Test
+    void approvesClaimFromUnderReview() {
+        Claim claim = claim(ClaimStatus.UNDER_REVIEW);
+        assertExplicitWorkflowTransition(claim, ClaimStatus.APPROVED);
+    }
+
+    @Test
+    void rejectsClaimFromUnderReviewWithReason() {
+        Claim claim = claim(ClaimStatus.UNDER_REVIEW);
+        when(claimRepository.findById(claim.getId())).thenReturn(Optional.of(claim));
+        when(statusHistoryRepository.saveAndFlush(any(ClaimStatusHistory.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(claimRepository.saveAndFlush(claim)).thenReturn(claim);
+
+        Claim result = claimWorkflowService.changeStatus(claim.getId(),
+            new UpdateClaimStatusRequest(ClaimStatus.REJECTED, "Outside policy coverage", "officer-1"));
+
+        assertThat(result.getStatus()).isEqualTo(ClaimStatus.REJECTED);
+    }
+
+    @Test
+    void settlesApprovedClaim() {
+        Claim claim = claim(ClaimStatus.APPROVED);
+        assertExplicitWorkflowTransition(claim, ClaimStatus.SETTLED);
+    }
+
+    private void assertExplicitWorkflowTransition(Claim claim, ClaimStatus target) {
+        when(claimRepository.findById(claim.getId())).thenReturn(Optional.of(claim));
+        when(statusHistoryRepository.saveAndFlush(any(ClaimStatusHistory.class)))
+            .thenAnswer(invocation -> invocation.getArgument(0));
+        when(claimRepository.saveAndFlush(claim)).thenReturn(claim);
+
+        Claim result = claimWorkflowService.changeStatus(claim.getId(),
+            new UpdateClaimStatusRequest(target, null, "officer-1"));
+
+        assertThat(result.getStatus()).isEqualTo(target);
+    }
+
     private void assertValid(ClaimStatus from, ClaimStatus to) {
         assertThat(claimWorkflowService.isTransitionAllowed(from, to)).isTrue();
     }

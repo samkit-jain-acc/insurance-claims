@@ -16,13 +16,20 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.web.PageableHandlerMethodArgumentResolver;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import com.insurance.claims.claim.AdditionalInformationResponse;
+import com.insurance.claims.claim.AssignOfficerRequest;
 import com.insurance.claims.claim.ClaimNotFoundException;
 import com.insurance.claims.claim.ClaimResponse;
 import com.insurance.claims.claim.ClaimStatus;
 import com.insurance.claims.claim.ClaimStatusResponse;
 import com.insurance.claims.claim.ClaimType;
+import com.insurance.claims.claim.RequestAdditionalInformation;
+import com.insurance.claims.claim.SubmitAdditionalInformation;
+import com.insurance.claims.claim.UpdateClaimStatusRequest;
+import com.insurance.claims.claim.entity.Claim;
 import com.insurance.claims.claim.service.ClaimService;
 import com.insurance.claims.config.ApiExceptionHandler;
 import com.insurance.claims.workflow.service.ClaimWorkflowService;
@@ -31,6 +38,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -75,8 +84,7 @@ class ClaimControllerTests {
     void tracksClaimStatus() throws Exception {
         UUID id = UUID.randomUUID();
         when(claimService.getClaimStatus(id)).thenReturn(
-            new ClaimStatusResponse(id, "CLM-TEST-001", ClaimStatus.UNDER_REVIEW,
-                Instant.now(), 1L));
+            new ClaimStatusResponse(id, "CLM-TEST-001", ClaimStatus.UNDER_REVIEW, Instant.now(), 1L));
 
         mockMvc.perform(get("/api/v1/claims/{id}/status", id))
             .andExpect(status().isOk())
@@ -112,6 +120,72 @@ class ClaimControllerTests {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.content").isEmpty())
             .andExpect(jsonPath("$.totalElements").value(0));
+    }
+
+    @Test
+    void assignsOfficerThroughPatchEndpoint() throws Exception {
+        UUID id = UUID.randomUUID();
+        when(claimService.assignOfficer(eq(id), any(AssignOfficerRequest.class)))
+            .thenReturn(claimResponse(id));
+
+        mockMvc.perform(patch("/api/v1/claims/{id}/assign", id)
+                .principal(() -> "officer1")
+                .contentType("application/json")
+                .content("{\"officerId\":\"OFFICER-101\"}"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.assignedOfficerId").value("officer-1"));
+    }
+
+    @Test
+    void changesClaimStatusThroughPatchEndpoint() throws Exception {
+        UUID id = UUID.randomUUID();
+        Claim claim = new Claim("CLM-STATUS-001", "claimant-1", ClaimType.MOTOR,
+            "Status test description", LocalDate.now().minusDays(1), "SG", "SGD",
+            new BigDecimal("1000.0000"), new BigDecimal("900.0000"));
+        claim.changeStatus(ClaimStatus.UNDER_REVIEW);
+        when(claimWorkflowService.changeStatus(eq(id), any(UpdateClaimStatusRequest.class))).thenReturn(claim);
+        when(claimService.toClaimResponse(claim)).thenReturn(claimResponse(id));
+
+        mockMvc.perform(patch("/api/v1/claims/{id}/status", id)
+                .principal(() -> "officer1")
+                .contentType("application/json")
+                .content("{\"status\":\"UNDER_REVIEW\",\"actorId\":\"officer1\"}"))
+            .andExpect(status().isOk());
+    }
+
+    @Test
+    void requestsAdditionalInformationThroughPostEndpoint() throws Exception {
+        UUID id = UUID.randomUUID();
+        AdditionalInformationResponse response = new AdditionalInformationResponse(
+            UUID.randomUUID(), id, "Provide police report", null, "officer1",
+            Instant.now(), null, ClaimStatus.MORE_INFO_REQUIRED);
+        when(claimWorkflowService.requestAdditionalInformation(eq(id),
+            any(RequestAdditionalInformation.class), eq("officer1"))).thenReturn(response);
+
+        mockMvc.perform(post("/api/v1/claims/{id}/information-requests", id)
+                .principal(() -> "officer1")
+                .contentType("application/json")
+                .content("{\"requestDetails\":\"Please provide the police report\",\"requestedBy\":\"officer1\"}"))
+            .andExpect(status().isCreated())
+            .andExpect(jsonPath("$.requestDetails").value("Provide police report"));
+    }
+
+    @Test
+    void submitsAdditionalInformationThroughPostEndpoint() throws Exception {
+        UUID id = UUID.randomUUID();
+        Claim claim = new Claim("CLM-RESPONSE-001", "claimant1", ClaimType.MOTOR,
+            "Response test description", LocalDate.now().minusDays(1), "SG", "SGD",
+            new BigDecimal("1000.0000"), new BigDecimal("900.0000"));
+        claim.changeStatus(ClaimStatus.UNDER_REVIEW);
+        when(claimWorkflowService.submitAdditionalInformation(eq(id),
+            any(SubmitAdditionalInformation.class), eq("claimant1"))).thenReturn(claim);
+        when(claimService.toClaimResponse(claim)).thenReturn(claimResponse(id));
+
+        mockMvc.perform(post("/api/v1/claims/{id}/information-responses", id)
+                .principal(() -> "claimant1")
+                .contentType("application/json")
+                .content("{\"responseDetails\":\"The requested police report is attached\"}"))
+            .andExpect(status().isOk());
     }
 
     private ClaimResponse claimResponse(UUID id) {
