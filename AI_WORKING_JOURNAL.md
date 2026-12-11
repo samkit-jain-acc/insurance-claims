@@ -94,3 +94,13 @@ Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\sa
 - Added 6 workflow unit tests and 2 H2 workflow integration tests.
 - Java runtime: `25.0.5.1`.
 - `gradlew.bat test`: `BUILD SUCCESSFUL`; 32 tests total, 0 failures, 0 errors.
+
+## FR-016 to FR-022 Dashboard Session
+
+- Added `GET /api/v1/dashboard/summary`, `/workload`, and `/liability` for MANAGER users.
+- Added read-only dashboard repository aggregation, workload grouping and currency liability grouping.
+- Outstanding counts include SUBMITTED, UNDER_REVIEW, MORE_INFO_REQUIRED and APPROVED; REJECTED and SETTLED are excluded.
+- Liability is summed with BigDecimal and grouped separately by currency.
+- Added 4 dashboard integration tests for status counts, empty data, workload grouping and liability currency/exclusions.
+- Java runtime: `25.0.5.1`.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 42 tests total, 0 failures, 0 errors.
