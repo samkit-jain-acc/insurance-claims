@@ -114,3 +114,11 @@ Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\sa
 - Verified JaCoCo final line coverage 86.18% and branch coverage 70.83%.
 - Verified the 80% line coverage rule passed.
 - No Git commit or remote push was claimed without an executable Git verification in this documentation session.
+
+## AI Interaction History Session
+
+- Added `AI_INTERACTION_HISTORY.md` starting with the user request to switch the project from Maven to Gradle dependency management.
+- Recorded summarized user requests rather than exact chat transcripts because no prompt transcript file exists in the repository.
+- Recorded accepted Gradle/Java decisions and corrected/deferred decisions: Maven replacement, Java 25, Kafka deferment, OIDC/JWT deferment and real concurrent-test limitations.
+- Linked the history from `README.md`.
+- Verified Git commit IDs and subjects from local Git history before recording them.

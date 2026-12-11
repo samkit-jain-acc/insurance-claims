@@ -344,3 +344,11 @@ REST is implemented for synchronous API operations. Kafka and domain event infra
 - `docs/adr/ADR-003-database-selection.md`
 - `docs/adr/ADR-004-security-strategy.md`
 - `docs/adr/ADR-005-java25-gradle.md`
+
+## AI Collaboration Evidence
+
+- `AI_INTERACTION_HISTORY.md` — summarized AI interaction history starting at the Gradle dependency-management request
+- `AI_WORKING_JOURNAL.md` — implementation and verification journal
+- `ASSESSMENT_EVALUATION_REPORT.md` — independent assessment report
+
+The interaction history distinguishes reconstructed user/AI summaries from verified Git commits and executed validation evidence.
