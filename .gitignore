@@ -1,0 +1,41 @@
+# Gradle
+.gradle/
+build/
+bin/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.springBeans
+
+# IDEs and temporary files
+.idea/
+*.iml
+.vscode/
+*.swp
+*~
+
+# Java
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Logs
+*.log
+logs/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Secrets and local credentials
+.env
+.env.*
+*.key
+*.pem
+secrets/
+local.properties

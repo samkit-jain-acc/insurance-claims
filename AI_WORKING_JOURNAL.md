@@ -1,0 +1,38 @@
+# AI Working Journal
+
+## Session
+
+- Date: 2026-12-11
+- AI role: Principal Java Backend Architect and Senior Spring Boot Engineer
+- Build migration: generated a new Gradle project instead of modifying the separate Maven project
+
+## Decisions
+
+- Java 25 is mandatory; no preview features or Java downgrade.
+- Gradle 9.9.4 wrapper is newer than the minimum 9.1.0 requirement.
+- Spring Boot 4.0.0 was selected and resolved by the Gradle plugin classpath.
+- Springdoc 3.0.0 was selected for the Spring Boot 4 dependency line.
+- H2 and Liquibase provide infrastructure-only persistence.
+- Insurance claim business logic was explicitly deferred.
+
+## Verification
+
+Actual verification will be recorded after Gradle build and live startup commands execute.
+
+## Actual Verification
+
+- Java runtime: `25.0.5.1`, Eclipse Adoptium
+- Gradle Wrapper: `9.9.4`, launcher JVM Java `25.0.5.1`
+- Spring Boot Gradle plugin: `4.0.0`, resolved successfully
+- `gradlew.bat clean build`: `BUILD SUCCESSFUL`, 9 actionable tasks
+- Tests: 2 executed, 0 skipped, 0 failures, 0 errors
+- JaCoCo report: generated under `build/reports/jacoco/test`
+- H2: initialized at `jdbc:h2:mem:claimsdb`, H2 2.4.240
+- Liquibase: 1 changeset executed; `application_info` created and one row inserted
+- `gradlew.bat bootRun`: started successfully on port 8080
+- `/health`: HTTP 200; live response status verified
+- Git: initialized successfully
+
+## STS Import
+
+Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\samkit.a.jain\insurance-claims`. Eclipse metadata and Java 25 preferences are included.

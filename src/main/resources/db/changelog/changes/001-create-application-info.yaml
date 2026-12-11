@@ -1,0 +1,28 @@
+databaseChangeLog:
+  - changeSet:
+      id: 001-create-application-info
+      author: github-copilot
+      changes:
+        - createTable:
+            tableName: application_info
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: application_name
+                  type: VARCHAR(100)
+                  constraints:
+                    nullable: false
+        - insert:
+            tableName: application_info
+            columns:
+              - column:
+                  name: id
+                  valueNumeric: 1
+              - column:
+                  name: application_name
+                  value: insurance-claims
