@@ -62,4 +62,8 @@ public class AdditionalInformationRequest {
     public UUID getId() { return id; }
     public String getRequestDetails() { return requestDetails; }
     public String getResponseDetails() { return responseDetails; }
+    public Claim getClaim() { return claim; }
+    public String getRequestedBy() { return requestedBy; }
+    public Instant getRequestedAt() { return requestedAt; }
+    public Instant getRespondedAt() { return respondedAt; }
 }

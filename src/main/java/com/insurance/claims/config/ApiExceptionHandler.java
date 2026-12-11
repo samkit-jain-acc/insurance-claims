@@ -15,6 +15,8 @@ import com.insurance.claims.claim.ClaimNotFoundException;
 import com.insurance.claims.claim.InvalidOfficerException;
 import com.insurance.claims.claim.TerminalClaimException;
 import com.insurance.claims.claim.InvalidClaimTransitionException;
+import com.insurance.claims.claim.AdditionalInformationNotFoundException;
+import com.insurance.claims.claim.InvalidAdditionalInformationOperationException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -56,6 +58,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(InvalidClaimTransitionException.class)
     public ResponseEntity<Map<String, Object>> handleInvalidClaimTransition(InvalidClaimTransitionException exception) {
         return problem(HttpStatus.CONFLICT, "INVALID_CLAIM_TRANSITION", exception.getMessage());
+    }
+
+    @ExceptionHandler(AdditionalInformationNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleAdditionalInformationNotFound(AdditionalInformationNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, "ADDITIONAL_INFORMATION_NOT_FOUND", exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidAdditionalInformationOperationException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidAdditionalInformationOperation(InvalidAdditionalInformationOperationException exception) {
+        return problem(HttpStatus.CONFLICT, "INVALID_ADDITIONAL_INFORMATION_OPERATION", exception.getMessage());
     }
 
     private ResponseEntity<Map<String, Object>> problem(HttpStatus status, String error, String message) {

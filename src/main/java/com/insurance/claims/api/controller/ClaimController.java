@@ -19,11 +19,14 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.insurance.claims.claim.AdditionalInformationResponse;
 import com.insurance.claims.claim.AssignOfficerRequest;
 import com.insurance.claims.claim.ClaimResponse;
 import com.insurance.claims.claim.ClaimStatus;
 import com.insurance.claims.claim.ClaimStatusResponse;
 import com.insurance.claims.claim.ClaimType;
+import com.insurance.claims.claim.RequestAdditionalInformation;
+import com.insurance.claims.claim.SubmitAdditionalInformation;
 import com.insurance.claims.claim.SubmitClaimRequest;
 import com.insurance.claims.claim.UpdateClaimStatusRequest;
 import com.insurance.claims.claim.entity.Claim;
@@ -100,6 +103,29 @@ public class ClaimController {
     public ResponseEntity<ClaimResponse> changeStatus(@PathVariable UUID id,
                                                        @Valid @RequestBody UpdateClaimStatusRequest request) {
         Claim claim = claimWorkflowService.changeStatus(id, request);
+        return ResponseEntity.ok(claimService.toClaimResponse(claim));
+    }
+
+    @PostMapping("/{id}/information-requests")
+    @PreAuthorize("hasAnyRole('CLAIMS_OFFICER','MANAGER')")
+    @Operation(summary = "Request additional information from the claimant")
+    public ResponseEntity<AdditionalInformationResponse> requestAdditionalInformation(
+            @PathVariable UUID id,
+            @Valid @RequestBody RequestAdditionalInformation request,
+            Principal principal) {
+        AdditionalInformationResponse response = claimWorkflowService.requestAdditionalInformation(
+            id, request, principal.getName());
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/{id}/information-responses")
+    @PreAuthorize("hasRole('CLAIMANT')")
+    @Operation(summary = "Submit a claimant response to an additional information request")
+    public ResponseEntity<ClaimResponse> submitAdditionalInformation(
+            @PathVariable UUID id,
+            @Valid @RequestBody SubmitAdditionalInformation request,
+            Principal principal) {
+        Claim claim = claimWorkflowService.submitAdditionalInformation(id, request, principal.getName());
         return ResponseEntity.ok(claimService.toClaimResponse(claim));
     }
 }

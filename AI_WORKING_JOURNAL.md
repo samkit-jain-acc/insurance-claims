@@ -60,6 +60,18 @@ Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\sa
 - Added 5 controller tests and 6 repository/service integration tests.
 - `gradlew.bat test`: `BUILD SUCCESSFUL`; 19 tests total, 0 failures, 0 errors.
 
+## FR-005 and FR-006 Additional Information Session
+
+- Added `POST /api/v1/claims/{id}/information-requests` for officers and managers.
+- Added `POST /api/v1/claims/{id}/information-responses` for claimant responses.
+- Requests require the claim to be in `UNDER_REVIEW`; they persist a request and change status to `MORE_INFO_REQUIRED`.
+- Responses require `MORE_INFO_REQUIRED`, claimant ownership, a pending request and nonblank response text; they persist the response and return the claim to `UNDER_REVIEW`.
+- Added terminal-state, missing-claim, missing-pending-request and invalid-operation HTTP handling.
+- Added efficient pending-request repository lookup and status-history persistence.
+- Added 6 additional-information unit tests covering success, invalid status, missing claim, terminal, empty details and pending-request/ownership cases.
+- Java runtime: `25.0.5.1`.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 38 tests total, 0 failures, 0 errors.
+
 ## FR-008 Claims Officer Assignment Session
 
 - Added `PATCH /api/v1/claims/{id}/assign` with `AssignOfficerRequest` DTO.

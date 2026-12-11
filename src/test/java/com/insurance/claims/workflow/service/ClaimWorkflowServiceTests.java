@@ -21,6 +21,7 @@ import com.insurance.claims.claim.entity.Claim;
 import com.insurance.claims.claim.entity.ClaimStatusHistory;
 import com.insurance.claims.claim.repository.ClaimRepository;
 import com.insurance.claims.claim.repository.ClaimStatusHistoryRepository;
+import com.insurance.claims.claim.repository.AdditionalInformationRequestRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -32,6 +33,7 @@ class ClaimWorkflowServiceTests {
 
     @Mock ClaimRepository claimRepository;
     @Mock ClaimStatusHistoryRepository statusHistoryRepository;
+    @Mock AdditionalInformationRequestRepository additionalInformationRequestRepository;
     @InjectMocks ClaimWorkflowService claimWorkflowService;
 
     @Test
