@@ -18,6 +18,9 @@ public class ClaimsOfficer {
     @Column(columnDefinition = "UUID")
     private UUID id;
 
+    @Column(name = "officer_code", nullable = false, unique = true, length = 100)
+    private String officerCode;
+
     @Column(nullable = false, length = 100)
     private String name;
 
@@ -36,8 +39,9 @@ public class ClaimsOfficer {
     protected ClaimsOfficer() {
     }
 
-    public ClaimsOfficer(String name, String email, String team) {
+    public ClaimsOfficer(String officerCode, String name, String email, String team) {
         this.id = UUID.randomUUID();
+        this.officerCode = officerCode;
         this.name = name;
         this.email = email;
         this.team = team;
@@ -56,6 +60,7 @@ public class ClaimsOfficer {
     }
 
     public UUID getId() { return id; }
+    public String getOfficerCode() { return officerCode; }
     public String getName() { return name; }
     public String getEmail() { return email; }
     public String getTeam() { return team; }

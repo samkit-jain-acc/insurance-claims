@@ -11,6 +11,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.insurance.claims.claim.entity.Claim;
 import com.insurance.claims.claim.repository.ClaimRepository;
+import com.insurance.claims.claim.repository.ClaimsOfficerRepository;
 import com.insurance.claims.claim.service.ClaimService;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -22,6 +23,9 @@ class ClaimSubmissionServiceTests {
 
     @Mock
     ClaimRepository claimRepository;
+
+    @Mock
+    ClaimsOfficerRepository claimsOfficerRepository;
 
     @InjectMocks
     ClaimService claimService;

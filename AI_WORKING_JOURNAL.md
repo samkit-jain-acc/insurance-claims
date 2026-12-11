@@ -48,3 +48,27 @@ Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\sa
 - `gradlew.bat test`: `BUILD SUCCESSFUL`; 8 tests total, 0 failures, 0 errors.
 - Test suites: 4 domain repository tests, 1 claim submission unit test, and 3 application tests.
 - No REST controllers were added or modified for this domain-model task.
+
+## FR-002 to FR-004 Retrieval Session
+
+- Implemented detail retrieval at `GET /api/v1/claims/{id}`.
+- Implemented status tracking at `GET /api/v1/claims/{id}/status`.
+- Implemented paginated/filterable listing at `GET /api/v1/claims`.
+- Added claimantId, status, assignedOfficerId, claimType and market filters using JPA Specifications.
+- Added centralized `CLAIM_NOT_FOUND` HTTP 404 handling.
+- Added OpenAPI operation and parameter metadata.
+- Added 5 controller tests and 6 repository/service integration tests.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 19 tests total, 0 failures, 0 errors.
+
+## FR-008 Claims Officer Assignment Session
+
+- Added `PATCH /api/v1/claims/{id}/assign` with `AssignOfficerRequest` DTO.
+- Validated officer codes through `ClaimsOfficerRepository` using `officerCode`.
+- Added transactional assignment logic in `ClaimService`.
+- Assignment rejects `REJECTED` and `SETTLED` claims.
+- Missing claims use HTTP 404; invalid officers use HTTP 400; terminal claims and stale versions use HTTP 409.
+- Optimistic `@Version` conflicts are translated to `ClaimConflictException`.
+- Added Liquibase changeset `003-add-officer-code.yaml`.
+- Added five assignment tests for success, invalid officer, missing claim, terminal claims and concurrent conflict.
+- Java runtime: `25.0.5.1`.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 24 tests total, 0 failures, 0 errors.

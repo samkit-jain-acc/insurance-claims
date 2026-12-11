@@ -3,3 +3,5 @@ databaseChangeLog:
       file: db/changelog/changes/001-create-application-info.yaml
   - include:
       file: db/changelog/changes/002-create-claims.yaml
+  - include:
+      file: db/changelog/changes/003-add-officer-code.yaml

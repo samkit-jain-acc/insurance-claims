@@ -1,0 +1,27 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-add-officer-code
+      author: github-copilot
+      changes:
+        - addColumn:
+            tableName: claims_officers
+            columns:
+              - column:
+                  name: officer_code
+                  type: VARCHAR(100)
+        - sql:
+            sql: UPDATE claims_officers SET officer_code = 'OFFICER-' || UPPER(SUBSTRING(CAST(id AS VARCHAR) FROM 1 FOR 8)) WHERE officer_code IS NULL
+        - addNotNullConstraint:
+            tableName: claims_officers
+            columnName: officer_code
+            columnDataType: VARCHAR(100)
+        - addUniqueConstraint:
+            tableName: claims_officers
+            columnNames: officer_code
+            constraintName: uk_claims_officers_officer_code
+        - createIndex:
+            tableName: claims_officers
+            indexName: idx_claims_officers_officer_code
+            columns:
+              - column:
+                  name: officer_code

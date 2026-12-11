@@ -60,7 +60,7 @@ class ClaimDomainRepositoryTests {
         Claimant claimant = claimantRepository.saveAndFlush(
             new Claimant("Samkit", "Jain", "samkit.claimant@example.com"));
         ClaimsOfficer officer = claimsOfficerRepository.saveAndFlush(
-            new ClaimsOfficer("Officer One", "officer.one@example.com", "APAC-MOTOR"));
+            new ClaimsOfficer("OFFICER-101", "Officer One", "officer.one@example.com", "APAC-MOTOR"));
 
         assertThat(claimantRepository.findByEmail(claimant.getEmail())).isPresent();
         assertThat(claimsOfficerRepository.findByEmail(officer.getEmail())).isPresent();

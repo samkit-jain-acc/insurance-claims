@@ -10,6 +10,11 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+import com.insurance.claims.claim.ClaimConflictException;
+import com.insurance.claims.claim.ClaimNotFoundException;
+import com.insurance.claims.claim.InvalidOfficerException;
+import com.insurance.claims.claim.TerminalClaimException;
+
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
@@ -25,5 +30,34 @@ public class ApiExceptionHandler {
         body.put("error", "VALIDATION_ERROR");
         body.put("fields", fields);
         return ResponseEntity.badRequest().body(body);
+    }
+
+    @ExceptionHandler(ClaimNotFoundException.class)
+    public ResponseEntity<Map<String, Object>> handleClaimNotFound(ClaimNotFoundException exception) {
+        return problem(HttpStatus.NOT_FOUND, "CLAIM_NOT_FOUND", exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidOfficerException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidOfficer(InvalidOfficerException exception) {
+        return problem(HttpStatus.BAD_REQUEST, "INVALID_OFFICER", exception.getMessage());
+    }
+
+    @ExceptionHandler(TerminalClaimException.class)
+    public ResponseEntity<Map<String, Object>> handleTerminalClaim(TerminalClaimException exception) {
+        return problem(HttpStatus.CONFLICT, "TERMINAL_CLAIM", exception.getMessage());
+    }
+
+    @ExceptionHandler(ClaimConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleClaimConflict(ClaimConflictException exception) {
+        return problem(HttpStatus.CONFLICT, "CLAIM_CONFLICT", exception.getMessage());
+    }
+
+    private ResponseEntity<Map<String, Object>> problem(HttpStatus status, String error, String message) {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("timestamp", OffsetDateTime.now());
+        body.put("status", status.value());
+        body.put("error", error);
+        body.put("message", message);
+        return ResponseEntity.status(status).body(body);
     }
 }
