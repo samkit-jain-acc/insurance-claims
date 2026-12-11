@@ -1,14 +1,12 @@
 package com.insurance.claims.claim.service;
 
-import java.util.UUID;
-
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.insurance.claims.claim.repository.ClaimRepository;
 import com.insurance.claims.claim.ClaimResponse;
 import com.insurance.claims.claim.SubmitClaimRequest;
 import com.insurance.claims.claim.entity.Claim;
+import com.insurance.claims.claim.repository.ClaimRepository;
 
 @Service
 public class ClaimService {
@@ -21,14 +19,17 @@ public class ClaimService {
 
     @Transactional
     public ClaimResponse submit(SubmitClaimRequest request, String claimantId) {
+        String claimNumber = "CLM-" + java.util.UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         Claim claim = new Claim(
-            UUID.randomUUID().toString(),
+            claimNumber,
             claimantId,
-            request.market(),
             request.claimType(),
+            request.description().trim(),
             request.incidentDate(),
-            request.incidentLocation().trim(),
-            request.description().trim()
+            request.market().trim().toUpperCase(),
+            request.currency().trim().toUpperCase(),
+            request.claimedAmount(),
+            request.estimatedLiability()
         );
 
         Claim saved = claimRepository.save(claim);
@@ -37,15 +38,21 @@ public class ClaimService {
 
     private ClaimResponse toResponse(Claim claim) {
         return new ClaimResponse(
-            claim.getReference(),
+            claim.getId(),
+            claim.getClaimNumber(),
             claim.getClaimantId(),
-            claim.getMarket(),
             claim.getClaimType(),
-            claim.getIncidentDate(),
-            claim.getIncidentLocation(),
             claim.getDescription(),
+            claim.getIncidentDate(),
+            claim.getMarket(),
+            claim.getCurrency(),
+            claim.getClaimedAmount(),
+            claim.getEstimatedLiability(),
             claim.getStatus(),
-            claim.getSubmittedAt()
+            claim.getAssignedOfficerId(),
+            claim.getCreatedAt(),
+            claim.getUpdatedAt(),
+            claim.getVersion()
         );
     }
 }

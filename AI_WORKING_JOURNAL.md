@@ -36,3 +36,15 @@ Actual verification will be recorded after Gradle build and live startup command
 ## STS Import
 
 Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\samkit.a.jain\insurance-claims`. Eclipse metadata and Java 25 preferences are included.
+
+## Domain Model Implementation Session
+
+- Implemented JPA entities: `Claim`, `Claimant`, `ClaimsOfficer`, `ClaimStatusHistory`, and `AdditionalInformationRequest`.
+- Added exact `ClaimStatus` values and UUID-based identifiers; claims use `@Version` with `NUMERIC(19,4)` money fields.
+- Created Spring Data repositories for the domain entities and a Liquibase SQL migration with constraints, foreign keys and indexes.
+- Added repository integration tests for persistence, UUIDs, enums, financial precision, uniqueness and negative amounts.
+- Initial migration parsing issue was identified and the changeset was converted to Liquibase SQL syntax.
+- Java runtime: `25.0.5.1`.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 8 tests total, 0 failures, 0 errors.
+- Test suites: 4 domain repository tests, 1 claim submission unit test, and 3 application tests.
+- No REST controllers were added or modified for this domain-model task.

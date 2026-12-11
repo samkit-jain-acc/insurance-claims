@@ -2,8 +2,8 @@ package com.insurance.claims.claim;
 
 public enum ClaimStatus {
     SUBMITTED,
-    ADDITIONAL_INFORMATION_REQUIRED,
     UNDER_REVIEW,
+    MORE_INFO_REQUIRED,
     APPROVED,
     REJECTED,
     SETTLED

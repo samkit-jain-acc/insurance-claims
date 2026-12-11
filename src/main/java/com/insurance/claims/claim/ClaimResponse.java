@@ -1,17 +1,25 @@
 package com.insurance.claims.claim;
 
+import java.math.BigDecimal;
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
+import java.util.UUID;
 
 public record ClaimResponse(
-    String reference,
+    UUID id,
+    String claimNumber,
     String claimantId,
-    ClaimMarket market,
     ClaimType claimType,
-    LocalDate incidentDate,
-    String incidentLocation,
     String description,
+    LocalDate incidentDate,
+    String market,
+    String currency,
+    BigDecimal claimedAmount,
+    BigDecimal estimatedLiability,
     ClaimStatus status,
-    OffsetDateTime submittedAt
+    String assignedOfficerId,
+    Instant createdAt,
+    Instant updatedAt,
+    Long version
 ) {
 }

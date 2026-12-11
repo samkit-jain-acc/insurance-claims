@@ -1,5 +1,6 @@
 package com.insurance.claims.claim;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
@@ -30,17 +31,20 @@ class ClaimSubmissionServiceTests {
         when(claimRepository.save(any(Claim.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         SubmitClaimRequest request = new SubmitClaimRequest(
-            ClaimMarket.SG,
+            "SG",
+            "SGD",
             ClaimType.MOTOR,
             LocalDate.now().minusDays(1),
-            "Singapore",
-            "Vehicle collision at an intersection"
+            "Vehicle collision at an intersection",
+            new BigDecimal("12500.1234"),
+            new BigDecimal("11800.5000")
         );
 
         ClaimResponse response = claimService.submit(request, "claimant-123");
 
         assertThat(response.claimantId()).isEqualTo("claimant-123");
         assertThat(response.status()).isEqualTo(ClaimStatus.SUBMITTED);
-        assertThat(response.reference()).isNotBlank();
+        assertThat(response.claimNumber()).startsWith("CLM-");
+        assertThat(response.claimedAmount()).isEqualByComparingTo("12500.1234");
     }
 }

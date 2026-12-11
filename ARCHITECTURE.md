@@ -45,7 +45,7 @@ flowchart LR
 
 **Responsibilities:** central lifecycle transition validation, review, approval, rejection, settlement, and workflow audit entries.
 
-**States:** `SUBMITTED`, `ADDITIONAL_INFORMATION_REQUIRED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `SETTLED`.
+**States:** `SUBMITTED`, `MORE_INFO_REQUIRED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `SETTLED`.
 
 **Invariants:** transitions and actor permissions are validated before writes; status/history updates are atomic; stale versions are rejected; terminal states cannot be reopened.
 
@@ -170,8 +170,8 @@ erDiagram
 stateDiagram-v2
     [*] --> SUBMITTED
     SUBMITTED --> UNDER_REVIEW
-    SUBMITTED --> ADDITIONAL_INFORMATION_REQUIRED
-    ADDITIONAL_INFORMATION_REQUIRED --> UNDER_REVIEW
+    SUBMITTED --> MORE_INFO_REQUIRED
+    MORE_INFO_REQUIRED --> UNDER_REVIEW
     UNDER_REVIEW --> APPROVED
     UNDER_REVIEW --> REJECTED
     APPROVED --> SETTLED
@@ -179,7 +179,7 @@ stateDiagram-v2
     SETTLED --> [*]
 
     SUBMITTED --> REJECTED
-    UNDER_REVIEW --> ADDITIONAL_INFORMATION_REQUIRED
+    UNDER_REVIEW --> MORE_INFO_REQUIRED
 ```
 
 Assignment is an independent metadata operation and does not replace the claim lifecycle state. Every transition requires an actor and reason where applicable.
