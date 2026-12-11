@@ -25,6 +25,7 @@ import com.insurance.claims.claim.ClaimStatusResponse;
 import com.insurance.claims.claim.ClaimType;
 import com.insurance.claims.claim.service.ClaimService;
 import com.insurance.claims.config.ApiExceptionHandler;
+import com.insurance.claims.workflow.service.ClaimWorkflowService;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -39,11 +40,14 @@ class ClaimControllerTests {
     @Mock
     ClaimService claimService;
 
+    @Mock
+    ClaimWorkflowService claimWorkflowService;
+
     MockMvc mockMvc;
 
     @BeforeEach
     void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new ClaimController(claimService))
+        mockMvc = MockMvcBuilders.standaloneSetup(new ClaimController(claimService, claimWorkflowService))
             .setControllerAdvice(new ApiExceptionHandler())
             .setCustomArgumentResolvers(new PageableHandlerMethodArgumentResolver())
             .build();

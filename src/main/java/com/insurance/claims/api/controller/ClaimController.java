@@ -25,7 +25,10 @@ import com.insurance.claims.claim.ClaimStatus;
 import com.insurance.claims.claim.ClaimStatusResponse;
 import com.insurance.claims.claim.ClaimType;
 import com.insurance.claims.claim.SubmitClaimRequest;
+import com.insurance.claims.claim.UpdateClaimStatusRequest;
+import com.insurance.claims.claim.entity.Claim;
 import com.insurance.claims.claim.service.ClaimService;
+import com.insurance.claims.workflow.service.ClaimWorkflowService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -39,9 +42,11 @@ import jakarta.validation.Valid;
 public class ClaimController {
 
     private final ClaimService claimService;
+    private final ClaimWorkflowService claimWorkflowService;
 
-    public ClaimController(ClaimService claimService) {
+    public ClaimController(ClaimService claimService, ClaimWorkflowService claimWorkflowService) {
         this.claimService = claimService;
+        this.claimWorkflowService = claimWorkflowService;
     }
 
     @PostMapping
@@ -87,5 +92,14 @@ public class ClaimController {
     public ResponseEntity<ClaimResponse> assignOfficer(@PathVariable UUID id,
                                                         @Valid @RequestBody AssignOfficerRequest request) {
         return ResponseEntity.ok(claimService.assignOfficer(id, request));
+    }
+
+    @PatchMapping("/{id}/status")
+    @PreAuthorize("hasAnyRole('CLAIMS_OFFICER','MANAGER')")
+    @Operation(summary = "Apply an allowed claim lifecycle transition")
+    public ResponseEntity<ClaimResponse> changeStatus(@PathVariable UUID id,
+                                                       @Valid @RequestBody UpdateClaimStatusRequest request) {
+        Claim claim = claimWorkflowService.changeStatus(id, request);
+        return ResponseEntity.ok(claimService.toClaimResponse(claim));
     }
 }

@@ -72,3 +72,13 @@ Use **File > Import > Gradle > Existing Gradle Project** and select `C:\Users\sa
 - Added five assignment tests for success, invalid officer, missing claim, terminal claims and concurrent conflict.
 - Java runtime: `25.0.5.1`.
 - `gradlew.bat test`: `BUILD SUCCESSFUL`; 24 tests total, 0 failures, 0 errors.
+
+## FR-010 to FR-015 Workflow Session
+
+- Added `UpdateClaimStatusRequest` and centralized `ClaimWorkflowService` lifecycle transition validation.
+- Implemented `PATCH /api/v1/claims/{id}/status` and status-history persistence in the workflow transaction.
+- Covered SUBMITTED to UNDER_REVIEW, UNDER_REVIEW to MORE_INFO_REQUIRED/APPROVED/REJECTED, MORE_INFO_REQUIRED to UNDER_REVIEW, and APPROVED to SETTLED.
+- Added HTTP 409 handling for invalid transitions and concurrent modifications, HTTP 404 for missing claims, and rejection reason validation.
+- Added 6 workflow unit tests and 2 H2 workflow integration tests.
+- Java runtime: `25.0.5.1`.
+- `gradlew.bat test`: `BUILD SUCCESSFUL`; 32 tests total, 0 failures, 0 errors.

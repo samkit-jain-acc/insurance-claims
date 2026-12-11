@@ -135,4 +135,8 @@ public class ClaimService {
             claim.getAssignedOfficerId(), claim.getCreatedAt(), claim.getUpdatedAt(), claim.getVersion()
         );
     }
+
+    public ClaimResponse toClaimResponse(Claim claim) {
+        return toResponse(claim);
+    }
 }

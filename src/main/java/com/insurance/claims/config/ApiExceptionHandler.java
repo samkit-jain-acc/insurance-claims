@@ -14,6 +14,7 @@ import com.insurance.claims.claim.ClaimConflictException;
 import com.insurance.claims.claim.ClaimNotFoundException;
 import com.insurance.claims.claim.InvalidOfficerException;
 import com.insurance.claims.claim.TerminalClaimException;
+import com.insurance.claims.claim.InvalidClaimTransitionException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
@@ -50,6 +51,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ClaimConflictException.class)
     public ResponseEntity<Map<String, Object>> handleClaimConflict(ClaimConflictException exception) {
         return problem(HttpStatus.CONFLICT, "CLAIM_CONFLICT", exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidClaimTransitionException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidClaimTransition(InvalidClaimTransitionException exception) {
+        return problem(HttpStatus.CONFLICT, "INVALID_CLAIM_TRANSITION", exception.getMessage());
     }
 
     private ResponseEntity<Map<String, Object>> problem(HttpStatus status, String error, String message) {
